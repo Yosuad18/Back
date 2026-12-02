@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Person;
 use Illuminate\Http\Request;
 
 class PersonController extends Controller
@@ -13,7 +14,7 @@ class PersonController extends Controller
     {
         $Person = Person::all();
 
-        return response()->json($Person->load(['pets']));
+        return response()->json($Person->load('pet'));
     }
 
     /**
@@ -26,11 +27,12 @@ class PersonController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
+            'pet_id' => 'required|integer|exists:pets,id|unique:people,pet_id',
         ]);
 
         $Person = Person::create($validated);
 
-        return response()->json($Person->load(['pets']), 201);
+        return response()->json($Person->load('pet'), 201);
     }
 
     public function apiStore(Request $request)
@@ -48,7 +50,7 @@ class PersonController extends Controller
     {
         $Person = Person::findOrFail($id);
 
-        return response()->json($Person->load(['pets']));
+        return response()->json($Person->load('pet'));
     }
 
     public function apiUpdate(Request $request, $id)
@@ -58,11 +60,12 @@ class PersonController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
             'apellido' => 'required|string|max:255',
+            'pet_id' => 'required|integer|exists:pets,id|unique:people,pet_id,' . $Person->id,
         ]);
 
         $Person->update($validated);
 
-        return response()->json($Person->fresh()->load(['pets']));
+        return response()->json($Person->fresh()->load('pet'));
     }
 
     public function apiDestroy($id)

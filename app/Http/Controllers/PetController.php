@@ -12,7 +12,7 @@ class PetController extends Controller
     {
         $Pet = Pet::all();
 
-       return response()->json($Pet->load(['shops']));
+       return response()->json($Pet->load('shop'));
     }
 
     /**
@@ -56,7 +56,7 @@ class PetController extends Controller
             'imagen_public_id' => $resultado['public_id'],
         ]);
 
-        return response()->json($Pet->load('shops'), 201);
+        return response()->json($Pet->load('shop'), 201);
     }
 
     public function apiStore(Request $request)
@@ -74,7 +74,7 @@ class PetController extends Controller
     {
         $Pet = Pet::findOrFail($id);
 
-        return response()->json($Pet->load('shops'));
+        return response()->json($Pet->load('shop'));
     }
 
     public function apiUpdate(Request $request, $id)
@@ -82,16 +82,14 @@ class PetController extends Controller
         $Pet = Pet::findOrFail($id);
 
         $validated = $request->validate([
-            'nombre' => $validated['nombre'],
-            'edad' => $validated['edad'],      
-            'shop_id' => $validated['shop_id'] ?? null,
-            'imagen_url' => $resultado['secure_url'],
-            'imagen_public_id' => $resultado['public_id'],
+            'nombre' => 'required|string|max:255',
+            'edad' => 'required|string|max:255',
+            'shop_id' => 'nullable|exists:shops,id',
         ]);
 
         $Pet->update($validated);
 
-        return response()->json($Pet->fresh()->load('shops'));
+        return response()->json($Pet->fresh()->load('shop'));
     }
 
     public function apiDestroy($id)

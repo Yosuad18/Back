@@ -12,6 +12,7 @@ class Person extends Model
     protected $fillable =[
         'nombre',
         'apellido',
+        'pet_id',
     ];
 
     public function pet()
